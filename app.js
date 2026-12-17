@@ -64,7 +64,9 @@ function thumb(id){
  return s+'</svg>'
 }
 const list=items=>items.map(p=>'<a class="project" href="#'+p.id+'">'+thumb(p.id)+'<div><div class="meta">'+p.field+'</div><h3>'+p.title+'</h3><p>'+p.question+'</p></div><span class="arrow">↗</span></a>').join('')||'<p>No matching projects. Try another search.</p>'
-const essays=()=>posts.map(p=>'<p><a href="#'+p.id+'">'+p.title+' →</a></p>').join('')
+posts.unshift(...(window.writing||[]))
+const essayLabel=p=>(p.draft?'Draft · ':'')+p.title.replaceAll('&','&amp;').replaceAll('<','&lt;')
+const essays=()=>posts.map(p=>'<p><a href="#'+p.id+'">'+essayLabel(p)+' →</a></p>').join('')
 // The source preview still works with hashes. Published pages use real links.
 function pageLink(id){
  const path=window.sitePaths?.[id]
@@ -105,6 +107,7 @@ function route(){
 
  }else if(id==='lab'){main.innerHTML=labIndex();mountShock()
  }else if(id==='festivals'){cleanup=festival()
+ }else if(post){cleanup=essayTools(post)
  }else if(id==='monte'){
  main.innerHTML='<div class="page lab"><a class="back" href="#lab">← All experiments</a><h1>Monte Carlo paths</h1><p>Start an index at 100 and simulate 180 possible futures. Adjust the annual drift and volatility to see how the five-year distribution changes.</p><form class="params"><label>Drift · <output></output><input type="range" min="-10" max="20" value="7"></label><label>Volatility · <output></output><input type="range" min="0" max="40" value="16"></label><button>Resample ↻</button><button type="reset">Reset</button></form>'+figure(true)+'<p id="summary" aria-live="polite"></p><p>The dark line is the median at each date. Paths follow geometric Brownian motion with 50 steps per year. Moving a slider reuses the same random draws. The chart clips high values, but the summary includes every path.</p><a href="#gold">Explore gold-linked borrowing →</a></div>'
  cleanup=mount(true)

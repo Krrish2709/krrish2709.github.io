@@ -45,7 +45,7 @@ function original(name,alt,caption){
 function festival(){
  main.innerHTML=`<article class="page essay feature"><progress class="reading" aria-label="Reading progress" max="1" value="0"></progress><div class="column">
  <a class="back" href="#blog">← Notes &amp; Essays</a>
- <h1>${posts[0].title}</h1><p class="deck">25 years of festive timing in Indian earnings</p>
+ <h1>${posts.find(p=>p.id==='festivals').title}</h1><p class="deck">25 years of festive timing in Indian earnings</p>
  <div class="byline">Krrish Singhania · November 2026</div>
  <p>Imagine buying a scooter on Dussehra. You collect the keys in October, but your dealer received the scooter in September. For a manufacturer that records revenue at dispatch, your October purchase can appear in its September results.</p>
  <p>Now move Dussehra three weeks later. The buyer, the scooter and the price stay the same. The dealer orders later, the invoice moves into October, and the manufacturer reports weaker September growth.</p>
@@ -84,7 +84,7 @@ function festival(){
  <div>Which other industries might see sales shift between quarters when Diwali moves? I’d welcome examples or a different way to test the effect.</div>
  <div class="essay-actions"><a class="reply">Write to me ↗</a><button type="button">Copy essay link</button><a class="share-in" target="_blank" rel="noopener noreferrer">Share on LinkedIn ↗</a></div>
  <div role="status"></div></aside>
- <div class="row back"><a href="#blog">← Notes &amp; Essays</a><a href="assets/Diwali.md" download="Diwali.md">Download the short essay ↓</a></div></div>
+ <div class="row back"><a href="#blog">← Notes &amp; Essays</a><a href="assets/diwali-earnings.pdf" download="diwali-earnings.pdf">Download PDF ↓</a></div></div>
  <dialog class="zoom"><button autofocus>Close ×</button><img alt=""></dialog></article>`
  const field=main.querySelector('.yearbox input')
  field.oninput=()=>{let year=+field.value,[d,f,p,group]=dates[year-2001]
@@ -103,7 +103,7 @@ function essayTools(post){
  const article=main.querySelector('.essay')
  const words=[...article.querySelectorAll('p,figcaption')].map(el=>el.textContent).join(' ').trim().split(/\s+/).length
  article.querySelector('.byline').insertAdjacentHTML('beforeend','<span> · '+Math.max(1,Math.ceil(words/220))+' min read</span>')
- const url='https://krrish.me/blog/diwali-earnings/'
+ const url='https://krrish.me'+(window.sitePaths?.[post.id]||'/blog/diwali-earnings/')
  const note=article.querySelector('.correspondence')
  note.querySelector('.reply').href='mailto:krrish.singhania.2709@gmail.com?subject='+encodeURIComponent('Re: '+post.title)
  note.querySelector('.share-in').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url)

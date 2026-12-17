@@ -261,3 +261,10 @@ progress.reading::-moz-progress-bar{background:var(--teal)}
 .essay-actions button:hover{background:transparent;text-decoration:underline}
 .correspondence [role=status]{color:var(--teal);font-size:16px}
 .correspondence input{display:block;width:100%;padding:6px}
+
+.written img{display:block;max-width:100%;height:auto;margin:28px auto}
+.written pre,.written table{display:block;overflow-x:auto}
+.written pre{padding:16px;background:#f1f5f7;font:15px/1.6 Plex,monospace}
+.written blockquote{margin:28px 0;padding-left:20px;border-left:3px solid var(--teal)}
+.written td,.written th{padding:8px 14px;border-bottom:1px solid var(--line)}
+.written .column{overflow-wrap:anywhere}
