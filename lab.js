@@ -18,9 +18,9 @@ function labIndex(){
 }
 function experiment(id){
  const [title,desc,params,calc]=labs[id]
- main.innerHTML='<div class="page lab"><a href="#lab">← All experiments</a><h1>'+title+'</h1><p>'+desc+'</p><form class="params">'+params.map(([name,min,max,val,step])=>'<label>'+name+' · <output></output><input type="range" min="'+min+'" max="'+max+'" value="'+val+'" step="'+step+'"></label>').join('')+'<button type="reset">Reset</button></form><div class="live" aria-live="polite"></div></div>'
- let f=main.querySelector('form'),inputs=f.querySelectorAll('input'),target=main.querySelector('.live')
- function update(){let args=Array.from(inputs,(v,i)=>{v.previousElementSibling.textContent=v.value+params[i][5];return +v.value});target.innerHTML=calc(args)}
+ main.innerHTML='<div class="page lab"><a href="#lab">← All experiments</a><h1>'+title+'</h1><p>'+desc+'</p><form class="params">'+params.map(([name,min,max,val,step])=>Array.isArray(min)?'<label>'+name+'<select>'+min.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('')+'</select></label>':'<label>'+name+' · <output></output><input type="range" min="'+min+'" max="'+max+'" value="'+val+'" step="'+step+'"></label>').join('')+'<button type="reset">Reset</button></form><div class="live" aria-live="polite"></div></div>'
+ let f=main.querySelector('form'),inputs=f.querySelectorAll('input,select'),target=main.querySelector('.live')
+ function update(){let args=Array.from(inputs,(v,i)=>{if(v.tagName==="INPUT")v.previousElementSibling.textContent=v.value+params[i][5];return +v.value});target.innerHTML=calc(args)}
  f.oninput=update;f.onreset=()=>setTimeout(update);update()
 }
 
@@ -74,3 +74,47 @@ function mountShock(){
  svg.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();if(['ArrowLeft','ArrowRight'].includes(e.key))day.value=+day.value+(e.key==='ArrowLeft'?-1:1);else{val.value=+val.value+(e.key==='ArrowUp'?.5:-.5);val.oninput()}show()}
  preset(0)
 }
+
+// Each chart samples every integer on its horizontal axis.
+function modelChart(values,point,left,right,unit,caption){
+ const lo=Math.floor(Math.min(...values)),hi=Math.max(lo+1,Math.ceil(Math.max(...values)))
+ return '<div class="modelcaption">'+caption+'</div>'+curve(values,lo,hi,left,right,unit,point).replace('Model response',caption)
+}
+const strategies=['Long call','Long put','Protective put','Covered call','Long straddle']
+Object.assign(labs,{
+ options:['Options strategy','Compare profit at expiry for a stock bought at ₹100 and five option strategies.',
+ [['Strategy',strategies],['Strike',70,130,100,1,' ₹'],['Call premium',1,15,6,1,' ₹'],['Put premium',1,15,4,1,' ₹'],['Expiry price',0,200,110,1,' ₹']],
+ ([i,k,c,p,s])=>{
+  const profit=x=>{
+   const call=Math.max(x-k,0)-c,put=Math.max(k-x,0)-p
+   return [call,put,x-100+put,x-100-call,call+put][i]
+  }
+  const values=Array.from({length:201},(_,x)=>profit(x))
+  const zeros=values.flatMap((v,x)=>v===0?[x]:[])
+  const be=zeros.length>2?(zeros[0]===0?'Up to ₹'+zeros.at(-1):'From ₹'+zeros[0]):zeros.map(x=>'₹'+x).join(' or ')||'None'
+  return `<h2>${strategies[i]} · ₹${profit(s)}</h2>Stock alone earns ₹${s-100} at expiry. Break-even · ${be}`+
+   modelChart(values,s,'₹0','₹200','','Net profit (₹) by expiry price · dot at ₹'+s)+
+   '<p>'+['Pay the call premium for upside above the strike.','The put pays the shortfall below the strike.','A long put sets a floor under the stock.','Selling a call earns a premium and caps the stock’s upside.','Buy both options. The move must exceed the combined premiums to earn a profit.'][i]+' Only premiums for the selected legs count. Prices are independent illustrations per share. Interest, dividends and fees are excluded.</p>'
+ }],
+ capital:['Capital structure','How does borrowing change the cost of equity and the weighted average cost of capital?',
+ [['Debt / firm value',0,80,40,1,'%'],['Unlevered cost',9,18,12,.5,'%'],['Debt cost',2,8,6,.5,'%'],['Corporate tax',0,40,25,1,'%']],
+ ([d,u,r,t])=>{
+  const equity=u+(u-r)*(1-t/100)*d/(100-d)
+  const wacc=x=>u*(1-t*x/10000)
+  return `<h2>WACC · ${wacc(d).toFixed(2)}%</h2>Equity costs ${equity.toFixed(2)}%. After-tax debt costs ${(r*(1-t/100)).toFixed(2)}%.`+
+   modelChart(Array.from({length:81},(_,x)=>wacc(x)),d,'0%','80%','%','WACC by debt share · dot at '+d+'%')+
+   '<p>Under Modigliani–Miller with corporate taxes, WACC = unlevered cost × (1 − tax rate × debt share). Try zero tax. Equity becomes riskier as debt rises, but WACC stays flat. The model assumes permanent debt, usable tax shields and no distress costs.</p>'
+ }],
+ optimizer:['Portfolio optimizer','Find the lowest-volatility mix of two assets that meets a minimum annual return.',
+ [['Minimum return',5,12,8,.1,'%'],['Equity volatility',10,40,20,1,'%'],['Bond volatility',3,20,8,1,'%'],['Correlation',-1,1,.2,.05,'']],
+ ([target,a,b,r])=>{
+  const min=Math.max(0,(target-5)/7)
+  const denom=(a-b)**2+2*a*b*(1-r)
+  const w=Math.min(1,Math.max(min,denom?(b*b-r*a*b)/denom:0))
+  const risk=x=>Math.sqrt((x*a-(1-x)*b)**2+2*x*(1-x)*a*b*(1+r))
+  const values=Array.from({length:101},(_,x)=>risk(x/100))
+  return `<h2>${(100*w).toFixed(1)}% equity · ${(100-100*w).toFixed(1)}% bonds</h2>Expected return ${(5+7*w).toFixed(2)}% · volatility ${risk(w).toFixed(2)}%`+
+   modelChart(values,Math.round(w*100),'0%','100%','%','Annual volatility by equity weight · dot rounded to 1%')+
+   `<p>Assume equity earns 12% and bonds earn 5% annually. The target requires at least ${(100*min).toFixed(1)}% equity. The optimizer minimizes variance over all eligible weights without short sales or borrowing. Try lowering correlation to see how diversification changes risk.</p>`
+ }]
+})

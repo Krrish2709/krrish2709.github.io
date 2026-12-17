@@ -107,7 +107,7 @@ reviews:{
 function study(p){
  const s=studies[p.id],b=stories[p.id]
  if(!b)return '<article class="page"><h1>'+p.title+'</h1><p>'+p.result+'</p></article>'
- return `<article class="page essay"><div class="column"><a class="back" href="#research">← Research &amp; Projects</a>
+ return `<article class="page essay"><progress class="reading" aria-label="Research reading progress" max="1" value="0"></progress><div class="column"><a class="back" href="#research">← Research &amp; Projects</a>
  <h1>${b.name}</h1><div class="byline">${s.credit}<br><span>${s.role}</span></div>
  <p>${b.intro}</p><a class="readon" href="#${p.id}">Follow the analysis ↓</a></div>
  <div class="story"><div class="visual"><div class="stages">${b.chapters.map(([title],i)=>'<button aria-label="'+title+'">0'+(i+1)+'</button>').join('')}</div>
@@ -117,5 +117,29 @@ function study(p){
  <div class="column"><h2>Methods and findings</h2>
  ${methods(p,b)}
  <h2>Limits of the analysis</h2><p>${b.limit}</p>
+ ${appendix(p.id)}
  <div class="row back">${s.link?'<a href="#'+s.link+'">'+s.action+' →</a>':'<a href="#research">All research</a>'}<a href="#${projects[(projects.indexOf(p)+1)%projects.length].id}">Next study →</a></div></div></article>`
+}
+
+function appendix(id){
+ const [title,formula,definition,example]={
+  gold:['When do coupon savings disappear?','Excess payment = redemption + coupons − benchmark payments','Compare total cash paid per ₹100 raised. In this illustration, coupons total ₹20.30 and conventional debt costs ₹154.30 including principal.','At ₹134 redemption the gap is zero. At ₹150 it is ₹16. This comparison ignores payment dates. To compare present values, discount each cash flow to the same date using the matched yield.'],
+  risk:['Measuring a fall from peak to trough','Drawdown = 1 − value / running peak','For each date, take the highest portfolio value reached up to that date. Maximum drawdown is the largest proportional loss from such a peak.','A fall from 100 to 38 gives a 62% drawdown. In India the cash-matched baseline lost 60% at worst and the forecast strategy lost 49%. Of the 13 percentage point gap to the index, 11 remain after matching cash exposure.'],
+  health:['Converting odds to probabilities','q = R × p / (1 − p + R × p)','Let p be the baseline probability and R the adjusted odds ratio. Multiplying the baseline odds p / (1 − p) by R and converting back gives the comparison probability q.','With p = 10% and R = 1.525, q is about 14.49%. The difference is 4.49 percentage points. Its size depends on the baseline and cannot establish causation.'],
+  reviews:['When does a score qualify as a label?','Confidence = max(p, 1 − p)','Here p is the model’s score for a fake review. Scores from 35% through 65% go to a human in the illustration. Training uses a separate confidence threshold of 70%.','At 66%, a review leaves the human queue but still fails the training cutoff. Counting how many reviews leave the queue measures workload. Measuring accuracy requires independently verified labels.']
+ }[id]
+ return `<details class="appendix"><summary>Research &amp; math appendix</summary><h3>${title}</h3><p>${definition}</p><div class="equation">${formula}</div><p>${example}</p></details>`
+}
+function researchProgress(){
+ const article=main.querySelector('article'),bar=article.querySelector('progress')
+ function update(){
+  const end=article.getBoundingClientRect().bottom+scrollY-innerHeight
+  bar.value=Math.min(1,scrollY/Math.max(1,end))
+ }
+ const observer=new ResizeObserver(update)
+ observer.observe(article)
+ window.addEventListener('scroll',update,{passive:true})
+ window.addEventListener('resize',update)
+ update()
+ return ()=>{observer.disconnect();window.removeEventListener('scroll',update);window.removeEventListener('resize',update)}
 }

@@ -84,7 +84,7 @@ function festival(){
  <div>Which other industries might see sales shift between quarters when Diwali moves? I’d welcome examples or a different way to test the effect.</div>
  <div class="essay-actions"><a class="reply">Write to me ↗</a><button type="button">Copy essay link</button><a class="share-in" target="_blank" rel="noopener noreferrer">Share on LinkedIn ↗</a></div>
  <div role="status"></div></aside>
- <div class="row back"><a href="#blog">← Notes &amp; Essays</a><a href="assets/diwali-earnings.pdf" download="diwali-earnings.pdf">Download PDF ↓</a></div></div>
+ ${newsletterBox()}<div class="row back"><a href="#blog">← Notes &amp; Essays</a><a href="assets/diwali-earnings.pdf" download="diwali-earnings.pdf">Download PDF ↓</a></div></div>
  <dialog class="zoom"><button autofocus>Close ×</button><img alt=""></dialog></article>`
  const field=main.querySelector('.yearbox input')
  field.oninput=()=>{let year=+field.value,[d,f,p,group]=dates[year-2001]

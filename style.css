@@ -268,3 +268,37 @@ progress.reading::-moz-progress-bar{background:var(--teal)}
 .written blockquote{margin:28px 0;padding-left:20px;border-left:3px solid var(--teal)}
 .written td,.written th{padding:8px 14px;border-bottom:1px solid var(--line)}
 .written .column{overflow-wrap:anywhere}
+
+.appendix{border-block:1px solid var(--line);margin:2em 0;padding:12px 0}
+.appendix summary,.modelcaption{font:600 18px/1.4 Sans3;color:var(--blue)}
+.appendix summary{cursor:pointer;padding:10px 0}
+.appendix h3{margin-top:24px}
+.equation{background:#edf3f7;border-left:3px solid var(--teal);padding:16px;font:16px/1.6 Plex;overflow-wrap:anywhere}
+.params select{display:block;font:inherit;background:white;color:var(--blue);border:1px solid var(--line);padding:7px;margin-top:6px}
+.params label{flex:1 1 185px;min-width:0}
+.params input{accent-color:var(--blue);min-height:28px}
+.modelcaption{margin-top:28px}
+.live h2{margin:16px 0 8px}
+@media(max-width:600px){
+ .params{display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0}
+ .params input{margin:0;min-height:38px}
+ .params select,.params button,.shock button,.stages button,.rail button,nav a{min-height:44px}
+ nav a{display:flex;align-items:center}
+ .params select{width:100%}
+ .live svg{font-size:24px}
+ .row.back{flex-wrap:wrap;gap:16px}
+ .page h1,.lablink h3,.column p{overflow-wrap:anywhere}
+}
+
+.newsletter{margin:48px 0 16px;padding:clamp(20px,4vw,38px);border-top:1px solid #afc6d6;background:#eef4f7;color:var(--ink);font:18px/1.5 Sans3,sans-serif}
+.essay .newsletter{margin:32px 0;padding:22px;font-size:17px}
+.page .newsletter h2{margin:0 0 7px;font:600 clamp(26px,3vw,34px)/1.2 Serif4,serif;letter-spacing:-.02em}
+.essay .newsletter h2{font-size:26px}
+.newsletter form,.signup-note{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.newsletter form,.newsletter .request{margin-top:20px}
+.newsletter input[type=email]{flex:1 1 220px;min-width:0;background:white;color:var(--ink);border:1px solid #afc6d6;border-radius:4px;padding:0 14px;font:17px Sans3;height:48px}
+.newsletter button,.newsletter a.request{display:inline-flex;align-items:center;justify-content:center;background:var(--blue);color:white;border-radius:4px;padding:0 20px;min-height:48px;text-decoration:none;font:600 17px Sans3}
+.newsletter button:hover,.newsletter a.request:hover{background:#183e61}
+.signup-note{margin-top:14px;justify-content:space-between;color:var(--grey);font-size:15px}
+.signup-note a{white-space:nowrap}
+@media(max-width:540px){.newsletter button,.newsletter .request{width:100%}.signup-note a{display:flex;align-items:center;min-height:44px}.signup-note{gap:2px}}

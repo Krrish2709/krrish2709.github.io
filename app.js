@@ -103,7 +103,7 @@ function route(){
  const release=mountStory(p)
  if(stories[p.id])mountMethods(p)
  const field=p.id==='gold'?mountBonds():null
- cleanup=()=>{release?.();field?.()}
+ const stopProgress=researchProgress();cleanup=()=>{release?.();field?.();stopProgress()}
 
  }else if(id==='lab'){main.innerHTML=labIndex();mountShock()
  }else if(id==='festivals'){cleanup=festival()
@@ -113,7 +113,7 @@ function route(){
  cleanup=mount(true)
  }else if(Object.hasOwn(labs,id)){experiment(id)
  }else if(id==='blog'){
- main.innerHTML='<div class="page"><h1>Notes &amp; Essays</h1><p class="sub">Essays on markets and economic data.</p><section>'+essays()+'</section></div>'
+ main.innerHTML='<div class="page"><h1>Notes &amp; Essays</h1><p class="sub">Essays on markets and economic data.</p><section>'+essays()+'</section>'+newsletterBox()+'</div>'
  }else if(id==='about'){
  main.innerHTML='<article class="page about"><div class="bio"><div><h1>About me</h1><p>I’m Krrish Singhania, a B.Tech student in Data Science, Economics &amp; Business at Plaksha University in Mohali (2024–2028). My research ranges from the cost of government borrowing to the financial risks households face when paying for healthcare.</p>'+links+'</div>'+portrait()+'</div><h2>Experience</h2><p><b>Neysa Networks · Summer 2026</b><br>As a machine learning intern, I automated GPU capacity checks for AI deployments and validated estimates against live logs for over 20 models.</p><p><b>P.B. Industrial Corporation · Summer 2025</b><br>I automated prospect discovery and worked with business development to prioritise outreach to more than 100 potential clients.</p><h2>At Plaksha</h2><p>As Head of Finance at the Plaksha Finance Cell, I lead a team of over 30 students studying IPOs and company performance. We launched a trading simulator used by over 200 students.</p><p>I also represent DSEB students on the Academic Committee. As Vice President of the Quizzing Club, I helped establish the Tricity Quizzing Circuit.</p></article>'
  setupPhoto()
