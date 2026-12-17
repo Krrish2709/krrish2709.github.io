@@ -1,3 +1,51 @@
+// Set this to the public GoatCounter account name after signup. Never add a token.
+const goatAccount = 'krrish2709'
+function portfolioMetrics(account) {
+ let page, seen, queue=[]
+ const enabled = /^[a-z0-9][a-z0-9-]*$/.test(account) &&
+   location.hostname==='krrish2709.github.io' && navigator.doNotTrack!=='1' && !navigator.globalPrivacyControl
+ if(enabled){
+  const script=document.createElement('script')
+  script.dataset.goatcounter='https://'+account+'.goatcounter.com/count'
+  script.dataset.goatcounterSettings=JSON.stringify({no_onload:true})
+  script.async=true
+  script.src='https://gc.zgo.at/count.js'
+  script.onload=()=>{const pending=queue; queue=null; pending.forEach(send)}
+  script.onerror=()=>{queue=null}
+  document.head.append(script)
+ }
+ function send(data){
+  if(!enabled)return
+  if(queue){if(queue.length<50)queue.push(data);return}
+  window.goatcounter?.count?.(data)
+ }
+ function view(id){
+  page=id
+  seen=new Set()
+  send({path:id==='home'?'/':'/#'+id,title:document.title})
+ }
+ function event(name,once=false){
+  if(!page || (once && seen.has(name)))return
+  seen.add(name)
+  send({path:name+'/'+page,title:name+' · '+page,event:true})
+ }
+ if(enabled){
+  document.addEventListener('click',e=>{
+   if(e.target.closest('a[href="Krrish_Singhania_Resume.pdf"]'))event('cv-click')
+   if(e.target.closest('.methodbox button,.methodbox summary'))event('method-explored',true)
+   if(e.target.closest('.shock button,.lab button'))event('lab-interaction',true)
+  },true)
+  document.addEventListener('input',e=>{
+   if(e.target.closest('.methodbox,.bondstory'))event('method-explored',true)
+   if(e.target.closest('.shock,.lab'))event('lab-interaction',true)
+  })
+  for(const type of ['pointerdown','keydown'])document.addEventListener(type,e=>{
+   if(e.target.closest('.brush') && (type==='pointerdown'||e.key.startsWith('Arrow')))event('lab-interaction',true)
+  })
+ }
+ return {view,event}
+}
+const metrics=portfolioMetrics(goatAccount)
 const main=document.querySelector('main')
 const links='<div class="links"><a href="mailto:krrish.singhania.2709@gmail.com">'+icon('M2 5h20v14H2z M2 6l10 8 10-8')+'Email</a><a href="https://www.linkedin.com/in/krrish-singhania/">LinkedIn ↗</a><a href="Krrish_Singhania_Resume.pdf" target="_blank">CV ↗</a></div>'
 function thumb(id){
@@ -50,5 +98,6 @@ function route(){
  setupPhoto()
  }else{location.hash='home';return}
  document.title=main.querySelector('h1').textContent+(id==='home'?'':' | Krrish Singhania');window.scrollTo(0,0)
+ metrics.view(id)
 }
 window.onhashchange=route;route()

@@ -43,7 +43,7 @@ function original(name,alt,caption){
  return '<figure class="plate"><button aria-label="Enlarge chart" class="enlarge"><img loading="lazy" src="'+images[name]+'" alt="'+alt+'"></button><figcaption>'+caption+'</figcaption></figure>'
 }
 function festival(){
- main.innerHTML=`<article class="page essay feature"><div class="column">
+ main.innerHTML=`<article class="page essay feature"><progress class="reading" aria-label="Reading progress" max="1" value="0"></progress><div class="column">
  <a class="back" href="#blog">← Notes &amp; Essays</a>
  <h1>${posts[0].title}</h1><p class="deck">25 years of festive timing in Indian earnings</p>
  <div class="byline">Krrish Singhania · November 2026</div>
@@ -77,7 +77,14 @@ function festival(){
  <p>There are reasons to be careful. TVS Motor’s growth accelerated by 5 points, and the September 2025 GST rate cut complicates the comparison. These figures compare September growth with June growth. The chart above compares September with December. December results will provide a cleaner test of whether the missing growth shifted quarters.</p>
  <h2>How I read a September result</h2><p>I first check when dealers were likely to stock up in both years. Then I add the two quarters’ revenues and compare that total with the same six months a year earlier. If the slowdown survives the six-month comparison, the calendar alone is unlikely to explain it.</p>
  <p>There are limits to what quarterly consolidated revenue can reveal. The data contain no monthly dispatch records, so the three-week lead is an assumption. Several sectors have only one to five companies. The findings describe the sample and do not constitute investment advice.</p>
- <p><em>Thank you, Prof. Alok, for motivating this idea.</em></p><div class="row back"><a href="#blog">← Notes &amp; Essays</a><a href="assets/Diwali.md" download="Diwali.md">Download the short essay ↓</a></div></div>
+ <p><em>Thank you, Prof. Alok, for motivating this idea.</em></p>
+ <aside class="correspondence" aria-label="Reader correspondence">
+ <div class="meta">Reader correspondence</div>
+ <h2>What would you test next?</h2>
+ <div>Which other industries might see sales shift between quarters when Diwali moves? I’d welcome examples or a different way to test the effect.</div>
+ <div class="essay-actions"><a class="reply">Write to me ↗</a><button type="button">Copy essay link</button><a class="share-in" target="_blank" rel="noopener noreferrer">Share on LinkedIn ↗</a></div>
+ <div role="status"></div></aside>
+ <div class="row back"><a href="#blog">← Notes &amp; Essays</a><a href="assets/Diwali.md" download="Diwali.md">Download the short essay ↓</a></div></div>
  <dialog class="zoom"><button autofocus>Close ×</button><img alt=""></dialog></article>`
  const field=main.querySelector('.yearbox input')
  field.oninput=()=>{let year=+field.value,[d,f,p,group]=dates[year-2001]
@@ -88,5 +95,49 @@ function festival(){
  main.querySelectorAll('.enlarge').forEach(btn=>btn.onclick=()=>{const img=btn.querySelector('img'),large=dialog.querySelector('img');large.src=img.src;large.alt=img.alt;dialog.showModal()})
  dialog.querySelector('button').onclick=()=>dialog.close()
  const clean=[...main.querySelectorAll('.blogstory')].map((el,i)=>bindScroll([...el.querySelectorAll('.blogstep')],[...el.querySelectorAll('.stages button')],t=>{el.querySelector('.blogplot').innerHTML=(i?growthPlot:calendarPlot)(t)}))
+ clean.push(essayTools(posts.find(p=>p.id==="festivals")))
  return ()=>clean.forEach(f=>f())
+}
+
+function essayTools(post){
+ const article=main.querySelector('.essay')
+ const words=[...article.querySelectorAll('p,figcaption')].map(el=>el.textContent).join(' ').trim().split(/\s+/).length
+ article.querySelector('.byline').insertAdjacentHTML('beforeend','<span> · '+Math.max(1,Math.ceil(words/220))+' min read</span>')
+ const url='https://krrish2709.github.io/#'+post.id
+ const note=article.querySelector('.correspondence')
+ note.querySelector('.reply').href='mailto:krrish.singhania.2709@gmail.com?subject='+encodeURIComponent('Re: '+post.title)
+ note.querySelector('.share-in').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url)
+ const copy=note.querySelector('button'),status=note.querySelector('[role=status]')
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(url)
+   status.textContent='Link copied'
+   metrics.event('copy-link')
+  }catch{
+   status.textContent='Copy this link'
+   const field=document.createElement('input')
+   field.readOnly=true
+   field.value=url
+   field.setAttribute('aria-label','Essay link')
+   status.append(field)
+   field.select()
+  }
+ }
+ note.querySelector('.reply').onclick=()=>metrics.event('email-click')
+ note.querySelector('.share-in').onclick=()=>metrics.event('linkedin-share-click')
+ const progress=article.querySelector('progress')
+ function update(){
+  const end=note.getBoundingClientRect().top+window.scrollY
+  progress.value=Math.min(1,window.scrollY/Math.max(1,end-window.innerHeight))
+  if(progress.value===1)metrics.event('essay-end-visible',true)
+ }
+ window.addEventListener('scroll',update,{passive:true})
+ window.addEventListener('resize',update)
+ const observer=new ResizeObserver(update)
+ observer.observe(article)
+ return ()=>{
+  observer.disconnect()
+  window.removeEventListener('scroll',update)
+  window.removeEventListener('resize',update)
+ }
 }
