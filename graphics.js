@@ -104,7 +104,7 @@ function mountShowcase(){
  function select(step){
  i=(i+step+ids.length)%ids.length
  const item=stories[ids[i]]
- title.textContent=item.headline+' ↗';title.href=link.href='#'+ids[i];link.setAttribute('aria-label',item.name)
+ title.textContent=item.headline+' ↗';title.href=link.href=pageLink(ids[i]);link.setAttribute('aria-label',item.name)
  get('.discipline').textContent='0'+(i+1)+'  /  '+item.skill+'  ·  '+item.figure+(i===0?' at flat future gold prices':'')
  drawn=-1;t=stopped?5500:0;paint()
  }

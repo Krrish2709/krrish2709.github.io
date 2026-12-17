@@ -22,7 +22,7 @@ function portfolioMetrics(account) {
  function view(id){
   page=id
   seen=new Set()
-  send({path:id==='home'?'/':'/#'+id,title:document.title})
+  send({path:window.sitePaths?.[id] || (id==='home'?'/':'/#'+id),title:document.title})
  }
  function event(name,once=false){
   if(!page || (once && seen.has(name)))return
@@ -65,18 +65,36 @@ function thumb(id){
 }
 const list=items=>items.map(p=>'<a class="project" href="#'+p.id+'">'+thumb(p.id)+'<div><div class="meta">'+p.field+'</div><h3>'+p.title+'</h3><p>'+p.question+'</p></div><span class="arrow">↗</span></a>').join('')||'<p>No matching projects. Try another search.</p>'
 const essays=()=>posts.map(p=>'<p><a href="#'+p.id+'">'+p.title+' →</a></p>').join('')
+// The source preview still works with hashes. Published pages use real links.
+function pageLink(id){
+ const path=window.sitePaths?.[id]
+ if(!path)return '#'+id
+ return location.protocol==='file:' ? path.slice(1)+'index.html' : path
+}
+function cleanLinks(root){
+ if(!window.sitePaths)return
+ for(const link of root.querySelectorAll('a[href^="#"]')){
+  const id=link.hash.slice(1)
+  if(Object.hasOwn(window.sitePaths,id))link.setAttribute('href',pageLink(id))
+ }
+}
 let cleanup
 function route(){
  cleanup?.();cleanup=null
- let id=location.hash.slice(1)||'home',p=projects.find(v=>v.id===id),post=posts.find(v=>v.id===id)
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+(p?'research':post?'blog':Object.hasOwn(labs,id)?'lab':id)))
+ const legacy=location.hash.slice(1)
+ if(window.sitePaths && Object.hasOwn(window.sitePaths,legacy)){
+  location.replace(new URL(pageLink(legacy),document.baseURI))
+  return
+ }
+ let id=document.documentElement.dataset.page||legacy||'home',p=projects.find(v=>v.id===id),post=posts.find(v=>v.id===id)
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',(a.dataset.section||a.hash.slice(1))===(p?'research':post?'blog':Object.hasOwn(labs,id)?'lab':id)))
  if(id==='home'){
  main.innerHTML='<div class="hero"><div><h1>Krrish Singhania</h1><div class="sub">Data Science, Economics &amp; Business · Plaksha University</div><div class="intro">I use statistics and machine learning to study risk, from the cost of borrowing in gold to the financial burden of a hospital bill.</div>'+links+'</div>'+showcase()+'</div><section><div class="row"><h2>Selected research</h2><a href="#research">View all research →</a></div>'+list(projects.slice(0,3))+'</section><section><div class="row"><h2>Notes &amp; essays</h2><a href="#blog">Blog →</a></div>'+essays()+'</section><section><h2>From the lab</h2><p><a href="#monte">Explore Monte Carlo paths →</a></p></section>'
  cleanup=mountShowcase()
  }else if(id==='research'){
  main.innerHTML='<div class="page"><h1>Research &amp; Projects</h1><div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><button>Reset</button></div><div id="results"></div></div>'
  let a=main.querySelector('input')
- const filter=()=>document.querySelector('#results').innerHTML=list(projects.filter(p=>JSON.stringify([p,studies[p.id],stories[p.id]]).toLowerCase().includes(a.value.trim().toLowerCase())))
+ const filter=()=>{document.querySelector('#results').innerHTML=list(projects.filter(p=>JSON.stringify([p,studies[p.id],stories[p.id]]).toLowerCase().includes(a.value.trim().toLowerCase())));cleanLinks(document.querySelector('#results'))}
  a.oninput=filter;main.querySelector('button').onclick=()=>{a.value='';filter()};filter()
  }else if(p){
  main.innerHTML=study(p)
@@ -97,7 +115,11 @@ function route(){
  main.innerHTML='<article class="page about"><div class="bio"><div><h1>About me</h1><p>I’m Krrish Singhania, a B.Tech student in Data Science, Economics &amp; Business at Plaksha University in Mohali (2024–2028). My research ranges from the cost of government borrowing to the financial risks households face when paying for healthcare.</p>'+links+'</div>'+portrait()+'</div><h2>Experience</h2><p><b>Neysa Networks · Summer 2026</b><br>As a machine learning intern, I automated GPU capacity checks for AI deployments and validated estimates against live logs for over 20 models.</p><p><b>P.B. Industrial Corporation · Summer 2025</b><br>I automated prospect discovery and worked with business development to prioritise outreach to more than 100 potential clients.</p><h2>At Plaksha</h2><p>As Head of Finance at the Plaksha Finance Cell, I lead a team of over 30 students studying IPOs and company performance. We launched a trading simulator used by over 200 students.</p><p>I also represent DSEB students on the Academic Committee. As Vice President of the Quizzing Club, I helped establish the Tricity Quizzing Circuit.</p></article>'
  setupPhoto()
  }else{location.hash='home';return}
- document.title=main.querySelector('h1').textContent+(id==='home'?'':' | Krrish Singhania');window.scrollTo(0,0)
+ cleanLinks(main)
+ if(!window.sitePaths)document.title=main.querySelector('h1').textContent+(id==='home'?'':' | Krrish Singhania');window.scrollTo(0,0)
  metrics.view(id)
+}
+if(window.sitePaths && location.protocol==='file:'){
+ for(const a of document.querySelectorAll('header a[data-section], footer a[data-section]'))a.href=pageLink(a.dataset.section)
 }
 window.onhashchange=route;route()

@@ -103,7 +103,7 @@ function essayTools(post){
  const article=main.querySelector('.essay')
  const words=[...article.querySelectorAll('p,figcaption')].map(el=>el.textContent).join(' ').trim().split(/\s+/).length
  article.querySelector('.byline').insertAdjacentHTML('beforeend','<span> · '+Math.max(1,Math.ceil(words/220))+' min read</span>')
- const url='https://krrish.me/#'+post.id
+ const url='https://krrish.me/blog/diwali-earnings/'
  const note=article.querySelector('.correspondence')
  note.querySelector('.reply').href='mailto:krrish.singhania.2709@gmail.com?subject='+encodeURIComponent('Re: '+post.title)
  note.querySelector('.share-in').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(url)
