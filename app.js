@@ -3,7 +3,7 @@ const goatAccount = 'krrish2709'
 function portfolioMetrics(account) {
  let page, seen, queue=[]
  const enabled = /^[a-z0-9][a-z0-9-]*$/.test(account) &&
-   location.hostname==='krrish2709.github.io' && navigator.doNotTrack!=='1' && !navigator.globalPrivacyControl
+   ['krrish.me','www.krrish.me','krrish2709.github.io'].includes(location.hostname) && navigator.doNotTrack!=='1' && !navigator.globalPrivacyControl
  if(enabled){
   const script=document.createElement('script')
   script.dataset.goatcounter='https://'+account+'.goatcounter.com/count'
