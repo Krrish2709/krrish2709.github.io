@@ -1,62 +1,38 @@
-const icon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
-const pause='M9 5v14M15 5v14',play='M6 4v16l13-8z'
-function figure(lab=false){
- return '<figure><canvas tabindex="0" aria-label="Illustrative financial simulation"></canvas><figcaption><div><small>Fig. 01</small><a id="caption" href="#monte">Monte Carlo paths</a></div>'+(lab?'<span>Simulated data</span>':'<div class="controls"><button aria-label="Previous figure">'+icon('M15 5l-7 7 7 7')+'</button><button aria-label="Pause"></button><button aria-label="Next figure">'+icon('M9 5l7 7-7 7')+'</button></div>')+'</figcaption></figure>'
-}
+// The Monte Carlo experiment: 180 simulated index paths, with a coin at the end of each one.
 function random(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
 function simulate(mu=.07,s=.16,seed=42){
  let r=random(seed),normal=()=>Math.sqrt(-2*Math.log(1-r()))*Math.sin(6.283*r())
  return Array.from({length:180},()=>{let p=[100];for(let i=1;i<=250;i++)p.push(p[i-1]*Math.exp((mu-s*s/2)/50+s*normal()/Math.sqrt(50)));return p})
 }
-function mount(lab=false){
- const c=document.querySelector('canvas'),ctx=c.getContext('2d'),buttons=document.querySelectorAll('.controls button'),caption=document.querySelector('#caption')
- let paths,mid,n=0,stop=matchMedia('(prefers-reduced-motion: reduce)').matches||lab,hover=false,x=null,y=null,t=0,old=performance.now(),frame
- function data(mu,s,seed){paths=simulate(mu,s,seed);mid=paths[0].map((_,i)=>{let v=paths.map(p=>p[i]).sort((a,b)=>a-b);return (v[89]+v[90])/2})}
- data()
+function monte(){
+ return sec('exp','white','100vh','<div class="flow lab-page"><a class="back" href="#lab">← All experiments</a><h1>Monte Carlo paths</h1><p>Start an index at 100 and simulate 180 possible futures. Adjust the annual drift and volatility to see how the five-year distribution changes.</p><form class="params"><label>Drift · <output></output><input type="range" min="-10" max="20" value="7"></label><label>Volatility · <output></output><input type="range" min="0" max="40" value="16"></label><button class="btn">Resample</button><button class="lnk" type="reset">Reset</button></form><canvas id="paths" tabindex="0" role="img" aria-label="180 simulated index paths over five years. Use the left and right arrow keys to read the median."></canvas><p id="summary" class="fig" aria-live="polite"></p><p>The dark line is the median at each date. Paths follow geometric Brownian motion with 50 steps per year. Moving a slider reuses the same random draws. The chart clips high values, but the summary includes every path.</p><a class="btn" href="#gold">Explore gold-linked borrowing</a></div>','reads')
+}
+// Shared with the coin scene, which reads where each path ends.
+const mc={t:0,max:0,paths:null,at:()=>[0,0]}
+function mountMonte(){
+ const c=main.querySelector('#paths'),g=c.getContext('2d'),form=main.querySelector('form'),[drift,vol]=form.querySelectorAll('input')
+ let seed=42,mid,x=null,dirty=true,five=[C.gold,C.navy,C.green,C.azure,C.orange].map(v=>`rgb(${v.map(k=>Math.round(k*255))})`)
+ mc.t=REDUCE?1:0;mc.canvas=c
+ const L=()=>c.clientWidth<520?36:52,X=i=>L()+(c.clientWidth-L()-22)*i/250,Y=v=>c.clientHeight-34-(c.clientHeight-54)*v/mc.max
+ const val=(p,q)=>{const i=Math.min(249,Math.floor(q));return mix(p[i],p[i+1],q-i)}
+ mc.at=i=>{const q=mc.t*250;return[X(q),Y(val(mc.paths[i],q))]}
  function draw(){
- let W=c.clientWidth,H=c.clientHeight,d=devicePixelRatio||1
- c.width=W*d;c.height=H*d;ctx.scale(d,d)
- let progress=stop||hover?1:Math.min(1,.25+t/1700);let l=36,w=W-49,h=H-42,b=h+10,blue='#235888',teal='#31827e',grey='#566a7c'
- function line(points,color,width=1){ctx.beginPath();points.forEach(([a,b])=>ctx.lineTo(a,b));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
- function dot(a,b,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.fill()}
- function label(str,a,b,align='center',col=grey){ctx.fillStyle=col;ctx.font=(W<420?10:12)+'px Plex,monospace';ctx.textAlign=align;ctx.fillText(str,a,b)}
- function tip(str,a,z){let width=ctx.measureText(str).width+22;a=Math.min(W-width-1,Math.max(0,a));z=Math.max(1,z-33);ctx.fillStyle='#213850';ctx.fillRect(a,z,width,25);label(str,a+10,z+17,'left','white')}
- const X=i=>l+w*i/250
- let j=Math.max(0,Math.min(250,Math.round((x-l)*250/w)))
- if(n===0||n===1){
- let step=n?50:lab?Math.max(25,Math.ceil(mid[250]/100)*25):50,max=step*5,Y=v=>b-h*v/max
- for(let i=0;i<=5;i++){let z=Y(i*step);line([[l,z],[W-13,z]],'#dae2e7',.8);label(i*step,l-8,z+4,'right');label(i?i+'y':'0',X(i*50),b+21)}
- ctx.save();ctx.beginPath();ctx.rect(l,9,w,h+1);ctx.clip()
- let end=stop||hover||lab?250:Math.min(250,Math.floor(180+t/26))
- let trace=(p,col,weight)=>line(p.slice(0,end+1).map((v,i)=>[X(i),Y(v)]),col,weight)
- if(!n){
- paths.forEach((p,i)=>trace(p,i%4?'rgba(41,98,158,.18)':'rgba(44,141,130,.24)',.85))
- ;[2,21,54,82].forEach((k,i)=>trace(paths[k],[blue,teal,'#b08a4a','#578cba'][i],1.2))
- trace(mid,'#163e69',2.2)
- }else{
- let p=paths[21],vol=p.map((v,i)=>{let u=p.slice(Math.max(0,i-12),i+1).slice(1).map((z,k)=>Math.log(z/p[Math.max(0,i-12)+k]));let a=u.reduce((a,b)=>a+b,0)/(u.length||1);return 100*Math.sqrt(50*u.reduce((a,b)=>a+(b-a)**2,0)/(u.length||1))})
- trace(p,blue,1.7);trace(vol,teal,1.5);label('Index / rolling volatility (%)',l+10,28,'left')
+  const W=c.clientWidth,H=c.clientHeight,d=Math.min(2,devicePixelRatio||1);c.width=W*d;c.height=H*d;g.scale(d,d);g.lineJoin='round'
+  const step=mc.max/5,q=mc.t*250,n=Math.floor(q),text=(s,a,b,al='center')=>{g.fillStyle='#17181c';g.font='600 '+(W<520?13:15)+'px "Red Hat Text",sans-serif';g.textAlign=al;g.fillText(s,a,b)}
+  const path=(p,col,w,al)=>{g.globalAlpha=al;g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(X(0),Y(100));for(let i=2;i<=n;i+=2)g.lineTo(X(i),Y(p[i]));g.lineTo(X(q),Y(val(p,q)));g.stroke();g.globalAlpha=1}
+  for(let i=0;i<=5;i++){g.strokeStyle='#dfe4ec';g.lineWidth=1;g.beginPath();g.moveTo(L(),Y(i*step));g.lineTo(W-22,Y(i*step));g.stroke();text(i*step,L()-9,Y(i*step)+5,'right');text(i?i+'y':'0',X(i*50),H-8)}
+  g.save();g.beginPath();g.rect(L(),6,W,H-38);g.clip();mc.paths.forEach((p,i)=>path(p,five[i%5],1.2,.34));path(mid,'#17181c',4,1);g.restore()
+  if(x!==null&&mc.t===1){const j=Math.round(clamp((x-L())/(W-L()-22))*250),s=(j/50).toFixed(2)+'y · Median '+mid[j].toFixed(1);g.strokeStyle='#17181c';g.beginPath();g.moveTo(X(j),8);g.lineTo(X(j),Y(0));g.stroke();const w=g.measureText(s).width+26,a=clamp(X(j)-w/2,0,W-w);g.fillStyle='#17181c';g.beginPath();g.roundRect(a,Math.max(4,Y(mid[j])-52),w,32,16);g.fill();text(s,a+13,Math.max(4,Y(mid[j])-52)+21,'left');g.fillStyle='#fff';g.fillText(s,a+13,Math.max(4,Y(mid[j])-52)+21)}
  }
- ctx.restore()
- if(x!==null){let a=X(j),v=n?paths[21][j]:mid[j];line([[a,10],[a,b]],grey);dot(a,Y(v),4,blue);tip((j/50).toFixed(2)+'y · '+(n?'Index ':'Median ')+v.toFixed(1),a+5,Y(v))}
- }else if(n===2){
- let r=random(231),labels=['Oil','Rates','Gold','FX','VIX'],centers=labels.map((v,i)=>[W/2+Math.cos(i*1.257)*w*.29,H/2+Math.sin(i*1.257)*h*.32])
- let pick=centers.findIndex(([a,b])=>x!==null&&Math.hypot(x-a,y-b)<48)
- centers.forEach((u,i)=>{centers.slice(i+1).forEach(v=>line([u,v],pick<0||pick===i?'#83acbd':'#dce6ea'));for(let k=0;k<22;k++){let a=r()*6.28,R=h*(.07+.14*r())*progress,v=[u[0]+R*Math.cos(a),u[1]+R*Math.sin(a)],col=pick<0||pick===i?i%2?teal:blue:'#dce6ea';line([u,v],col+'66');dot(...v,2.6,col)}})
- centers.forEach(([a,b],i)=>{dot(a,b,18,blue);label(labels[i],a,b+4,'center','white')})
- }else{
- let r=random(44),z=paths.map(p=>Math.log(p[5]/100)*100)
- line([[l,10],[l,b],[l+w,b]],grey)
- if(n===3){z.forEach(v=>dot(l+w*(.5+v/32),b-h*(.5+.02*v+.36*progress*(r()-.5)),3,'#3979a599'));line([[l,b-h*.18],[l+w,b-h*.82]],teal,2);label('Factor return (%)',W/2,b+21);if(x!==null)tip('Fitted value '+(((x-l)/w*32-16)*.64).toFixed(2)+'%',x,y)}
- else{let counts=Array(24).fill(0);z.forEach(v=>counts[Math.floor(v/1.5+12)]++);counts.forEach((v,i)=>{let a=l+w*i/24,m=progress*v*h/Math.max(...counts);ctx.fillStyle=x>=a&&x<a+w/24?teal:'#6799bf';ctx.fillRect(a,b-m,w/24-2,m)});label('Log return (%)',W/2,b+21);if(x>=l&&x<l+w)tip(counts[Math.floor((x-l)*24/w)]+' paths',x,y)}
+ function update(){
+  for(const i of [drift,vol])i.previousElementSibling.textContent=i.value+'%'
+  mc.paths=simulate(drift.value/100,vol.value/100,seed);mid=mc.paths[0].map((_,i)=>{const v=mc.paths.map(p=>p[i]).sort((a,b)=>a-b);return(v[89]+v[90])/2})
+  mc.max=Math.max(25,Math.ceil(mid[250]/100)*25)*5;dirty=true
+  main.querySelector('#summary').textContent='Median after five years: '+mid[250].toFixed(1)+'. '+mc.paths.filter(p=>p[250]<100).length+' of 180 paths finished below 100.'
  }
- }
- c.onpointermove=c.onpointerdown=e=>{hover=true;x=e.offsetX;y=e.offsetY;draw()}
- c.onpointerleave=c.onblur=()=>{hover=false;x=null;draw()}
- c.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();hover=true;x=Math.max(36,Math.min(c.clientWidth-13,(x??c.clientWidth/2)+(e.key==='ArrowLeft'?-10:10)));y=c.clientHeight/2;draw()}}
- let obs=new ResizeObserver(draw);obs.observe(c);document.fonts.ready.then(draw);draw()
- if(lab){let seed=42;const form=document.querySelector('form')
- function update(){let [a,s]=form.querySelectorAll('input');for(let i of [a,s])i.previousElementSibling.textContent=i.value+'%';data(a.value/100,s.value/100,seed);draw();document.querySelector('#summary').textContent='Median after five years: '+mid[250].toFixed(1)+'  ·  '+paths.filter(p=>p[250]<100).length+' of 180 paths finished below 100.'}
- form.oninput=update;form.onsubmit=e=>{e.preventDefault();seed++;update()};form.onreset=()=>{seed=42;setTimeout(update)};update()}
- return ()=>obs.disconnect()
+ mc.tick=dt=>{if(mc.t<1){mc.t=Math.min(1,mc.t+dt/3.4);dirty=true;Sound.change('mc',Math.floor(mc.t*30),(u,n)=>Sound.play('pluck',(val(mc.paths[n*5%180],mc.t*250)-100)/9,.7,mc.t*1.2-.6))}if(dirty){dirty=false;draw()}}
+ form.oninput=()=>{mc.t=1;update()};form.onsubmit=e=>{e.preventDefault();seed++;mc.t=REDUCE?1:0;update()};form.onreset=()=>{seed=42;setTimeout(update)}
+ c.onpointermove=c.onpointerdown=e=>{x=e.offsetX;dirty=true};c.onpointerleave=c.onblur=()=>{x=null;dirty=true}
+ c.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();x=clamp((x??c.clientWidth/2)+(e.key==='ArrowLeft'?-10:10),L(),c.clientWidth-22);dirty=true}
+ new ResizeObserver(()=>dirty=true).observe(c);document.fonts.ready.then(()=>dirty=true);update()
 }

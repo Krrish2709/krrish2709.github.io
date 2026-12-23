@@ -3,7 +3,7 @@ const buttondownUsername = 'krrish'
 
 function newsletterBox(){
  const user=buttondownUsername.trim()
- const request='mailto:krrish.singhania.2709@gmail.com?subject='+encodeURIComponent('Subscribe to Notes & Essays')+'&body='+encodeURIComponent('Hi Krrish,\n\nPlease send me new essays at this email address. Thank you!')
+ const request='mailto:hi@krrish.me?subject='+encodeURIComponent('Subscribe to Notes & Essays')+'&body='+encodeURIComponent('Hi Krrish,\n\nPlease send me new essays at this email address. Thank you!')
  const signup=user?`<form method="post" action="https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(user)}">
  <input type="email" required name="email" autocomplete="email" aria-label="Your email address" placeholder="Your email address">
  <input type="hidden" name="embed" value="1">

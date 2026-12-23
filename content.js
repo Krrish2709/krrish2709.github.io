@@ -4,11 +4,11 @@ const projects = [
  ['Benchmark','I matched conventional government securities by issue date, maturity and proceeds to estimate the alternative cost of borrowing.'],
  ['Redemption','For matured bonds I used actual redemption prices. For future payments I simulated 100,000 gold price paths.'],
  ['Fiscal cost','Under a separate scenario with flat gold prices after March 2026, I estimated excess SGB costs of ₹77,258 crore in March 2026 terms. This is a conditional estimate, not a realised loss.']]},
- {id:'risk',field:'Quantitative finance',title:'Global Risk Factors and Equity Volatility in India and the US',mentor:'T. V. Ramanathan',question:'How well can global risk factors forecast equity volatility across two markets?',result:'Student-t GARCH outperformed the regime-switching model in out-of-sample volatility forecasts for both markets.',steps:[
- ['Markets','I mapped 363 NSE and 479 S&P 500 stocks to factors including oil, metals, currencies, interest rates and the VIX.'],
+ {id:'risk',field:'Quantitative finance',title:'Global Risk Factors and Equity Volatility in India and the US',mentor:'T. V. Ramanathan',question:'How well can global risk factors forecast equity volatility across two markets?',result:'For the NIFTY 50, adding a daily index of global stress to a fat-tailed GARCH model improved the risk forecast. For the S&P 500 it did not.',steps:[
+ ['Markets','I mapped 363 Indian and 479 US stocks to 14 global series including oil, metals, currencies, interest rates and the VIX.'],
  ['Forecasts','I compared 11 volatility models on observations held out from model fitting.'],
- ['Stress tests','I evaluated the forecasts across 22 historical crises and 20 simulated shocks.'],
- ['Backtest','Adjusting exposure in the backtest reduced maximum drawdown from 62% to 49% for the NIFTY 50 and from 53% to 31% for the S&P 500 relative to holding each index. These are historical simulations.']]},
+ ['Stress tests','I evaluated the forecasts across eleven historical crises and 20 simulated scenarios in each market.'],
+ ['Backtest','Adjusting exposure in the backtest reduced maximum drawdown from 62% to 49% for the NIFTY 50 and from 54% to 24% for the S&P 500 relative to holding each index. These are historical simulations.']]},
  {id:'health',field:'Health economics',title:'Out-of-Pocket Healthcare Expenditure',mentor:'T. V. Ramanathan',question:'How do insurance and provider choice relate to household healthcare spending?',result:'Insured households had 53% higher estimated odds of catastrophic spending. The association alone cannot tell us whether insurance caused the difference.',steps:[
  ['Households','The analysis covers more than 50,000 households and over 11 million data points.'],
  ['Variables','I examined insurance coverage, provider choice and household characteristics alongside healthcare expenses.'],

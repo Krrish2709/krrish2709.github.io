@@ -47,26 +47,12 @@ function portfolioMetrics(account) {
 }
 const metrics=portfolioMetrics(goatAccount)
 const main=document.querySelector('main')
-const links='<div class="links"><a href="mailto:krrish.singhania.2709@gmail.com">'+icon('M2 5h20v14H2z M2 6l10 8 10-8')+'Email</a><a href="https://www.linkedin.com/in/krrish-singhania/">LinkedIn ↗</a><a href="Krrish_Singhania_Resume.pdf" target="_blank">CV ↗</a></div>'
-function thumb(id){
- let s='<svg aria-hidden="true" viewBox="0 0 260 144">',r=random(28)
- if(id==='gold'){
- for(let j=0;j<4;j++)s+='<path d="M18 '+(25+30*j)+'h224" stroke="#dae2e8"/>'
- for(let k=0;k<2;k++){let v=0,d='M18 118';for(let i=1;i<=112;i++){v+=(r()-.48)*(k?3:10);d+='L'+(18+i*2)+' '+(118-v-i*(k?.26:.87))}let col=k?'#396991':'#b08946';s+='<path fill="'+col+'10" d="'+d+'V122H18Z"/><path stroke="'+col+'" stroke-width="2" fill="none" d="'+d+'"/>'}
- }else if(id==='risk'){
- for(let j=0;j<4;j++){let a=72+j%2*111,b=37+Math.floor(j/2)*69;for(let k=0;k<22;k++){let x=a+90*(r()-.5),y=b+64*(r()-.5);s+='<path d="M'+a+' '+b+'L'+x+' '+y+'" stroke="#abc2d0"/><circle cx="'+x+'" cy="'+y+'" r="2.5" fill="#39779c"/>'}s+='<circle cx="'+a+'" cy="'+b+'" r="6" fill="#328278"/>'}
- }else if(id==='reviews'){
- for(let i=0;i<84;i++){
- let a=i%12,b=Math.floor(i/12),x=30+a*18,y=20+17*b
- s+='<circle cx="'+x+'" cy="'+y+'" r="'+(2+r()*4)+'" fill="'+(a<4?'#37827e':a>7?'#315b83':'#b39354')+'" opacity="'+(.35+r()*.65)+'"/>'
- }
- }else{for(let j=0;j<130;j++){let x=20+r()*220;s+='<circle cx="'+x+'" cy="'+(110-x*.30+60*(r()-.5))+'" r="3" fill="#3176a577"/>'}s+='<path d="M20 104L240 38" stroke="#26766d" stroke-width="2"/>'}
- return s+'</svg>'
-}
-const list=items=>items.map(p=>'<a class="project" href="#'+p.id+'">'+thumb(p.id)+'<div><div class="meta">'+p.field+'</div><h3>'+p.title+'</h3><p>'+p.question+'</p></div><span class="arrow">↗</span></a>').join('')||'<p>No matching projects. Try another search.</p>'
+const CV='Krrish_Singhania_Resume.pdf',MAIL='mailto:hi@krrish.me'
+const links=(first='')=>first+'<a class="'+(first?'lnk':'btn')+'" href="'+MAIL+'">Email</a><a class="lnk" href="https://www.linkedin.com/in/krrish-singhania/">LinkedIn ↗</a><a class="lnk" href="'+CV+'" target="_blank">CV ↗</a>'
+const list=items=>items.map(p=>'<a class="project" data-id="'+p.id+'" style="--card:'+PAL[look[p.id].open]+'" href="#'+p.id+'"><span class="sec">'+p.field+'</span><h2>'+p.title+'</h2><span class="q">'+p.question+'</span></a>').join('')||'<p>No matching projects. Try another search.</p>'
 posts.unshift(...(window.writing||[]))
 const essayLabel=p=>(p.draft?'Draft · ':'')+p.title.replaceAll('&','&amp;').replaceAll('<','&lt;')
-const essays=()=>posts.map(p=>'<p><a href="#'+p.id+'">'+essayLabel(p)+' →</a></p>').join('')
+const essays=items=>items.map(p=>'<a class="essaylink" href="#'+p.id+'">'+essayLabel(p)+'</a>').join('')
 // The source preview still works with hashes. Published pages use real links.
 function pageLink(id){
  const path=window.sitePaths?.[id]
@@ -75,54 +61,79 @@ function pageLink(id){
 }
 function cleanLinks(root){
  if(!window.sitePaths)return
- for(const link of root.querySelectorAll('a[href^="#"]')){
-  const id=link.hash.slice(1)
+ for(const link of root.querySelectorAll('a[href^="#"],a[data-section]')){
+  const id=link.dataset.section||link.hash.slice(1)
   if(Object.hasOwn(window.sitePaths,id))link.setAttribute('href',pageLink(id))
  }
 }
-let cleanup
+function home(){
+ const [gold,risk,health]=['gold','risk','health'].map(id=>projects.find(p=>p.id===id)),more=posts.filter(p=>p.id!=='festivals').slice(0,2)
+ const cta=(id,label)=>'<div class="more"><a class="btn" href="#'+id+'">'+label+'</a></div>'
+ return sec('top','white','115vh',pin(`<h1 class="name">Krrish Singhania</h1><div class="intro"><p class="small sub"><b>Data Science, Economics &amp; Business · Plaksha University</b></p><p>I use statistics and machine learning to study questions in finance and economics.</p>${links()}</div>`))+
+ sec('s-research','blue','130vh',pin(`<div class="side"><h2 class="big">Selected research, counted out of a hundred.</h2><p>₹100 borrowed. ₹100 invested. 100 households. The same hundred coins act out each study as you scroll.</p><a class="btn" href="#research">View all research</a></div>`))+
+ sec('s-gold','gold','240vh',pin(`<div class="top"><div><p class="sec">${gold.field}</p><h2>${gold.title}</h2></div><div><p>${gold.question}</p><p class="fig">₹100 borrowed, ₹<span class="num" id="gn">100</span> repaid</p><p class="small">Total payments per ₹100 raised, at flat future gold prices.</p>${cta('gold','Read the study')}</div></div>
+ <div class="lab" id="l0"><b>₹100</b>borrowed</div><div class="lab" id="l1"><b>+ ₹54</b>interest<span>, ordinary bond</span></div><div class="lab" id="l2"><b>+ ₹147</b>more <span>to repay </span>in gold</div>`),'study')+
+ sec('s-risk','green','250vh',pin(`<div class="side"><p class="sec">${risk.field}</p><h2>${risk.title}</h2><p>${risk.question}</p><p class="fig">₹100 at the peak, ₹<span class="num" id="mn">100</span> left <span id="mw">in the NIFTY&nbsp;50</span></p><p class="small">Adjusting exposure in the backtest cut the largest fall from 62% to 49% for the NIFTY 50 and from 54% to 24% for the S&amp;P 500. These are historical simulations, 2008–2026.</p>${cta('risk','Read the study')}</div>`),'study')+
+ sec('s-health','sky','250vh',pin(`<div class="side"><p class="sec">${health.field}</p><h2>${health.title}</h2><p>${health.question}</p><p class="fig"><span class="num" id="hn">51</span> in 100 households faced catastrophic costs</p><div class="stack"><p data-at="0,.3">Lowest consumption quartile: 50.7%</p><p data-at=".3,.56">Second quartile: 50.8%</p><p data-at=".56,.8">Third quartile: 47.7%</p><p data-at=".8">Highest quartile: 40.1%</p></div><p class="small">Catastrophic means out-of-pocket costs above 10% of household consumption. More than 50,000 households.</p>${cta('health','Read the study')}</div>`),'study')+
+ sec('s-blog','night','230vh',pin(`<div class="side"><p class="sec">Notes &amp; essays</p><h2>When Diwali Moves, Quarterly Results Move</h2><div class="stack"><p data-at="0,.42">Imagine buying a scooter on Dussehra. You collect the keys in October, but your dealer received the scooter in September.</p><p data-at=".42">Move the festive season back three weeks to when dealers stock up, and in some years the sales land in September’s quarter.</p></div><p class="small">Each row is one year, 2001 to 2025. Orange is Dussehra. The lamp is Diwali.</p><div class="more"><a class="btn" href="#festivals">Read the essay</a><a class="lnk" href="#blog">Blog</a></div>${more.length?'<p class="small">Also: '+more.map(p=>'<a href="#'+p.id+'">'+essayLabel(p)+'</a>').join(', ')+'</p>':''}</div><div class="lab" id="dl"><b>30 September</b><span>quarter ends</span></div>`),'study')+
+ sec('s-lab','white','220vh',pin(`<div class="side wide"><p class="sec">From the lab</p><h2>Monte Carlo paths</h2><p>Simulate five years of prices and compare the median with individual outcomes.</p><p class="fig">Year <span class="num" id="yr">0.0</span>. Median ₹<span class="num" id="md">100</span>, <span class="nb">range ₹<span class="num" id="lo">100</span> to ₹<span class="num" id="hi">100</span></span></p>${cta('monte','Explore Monte Carlo paths')}</div>`),'study')
+}
+function about(){
+ const job=(name,text,when)=>'<div class="job"><h3>'+name+'</h3>'+(when?'<p class="small"><b>'+when+'</b></p>':'')+'<p>'+text+'</p></div>'
+ return sec('me','white','110vh',pin(`<div class="side open"><h1>About me</h1><p>I’m Krrish Singhania, a B.Tech student in Data Science, Economics &amp; Business at Plaksha University in Mohali (2024–2028). My research ranges from the cost of government borrowing to the financial risks households face when paying for healthcare.</p><div class="more">${links()}</div></div><img class="portrait" src="assets/portrait-web.jpg" width="1200" height="1500" alt="Krrish Singhania presenting financial market data">`))+
+ sec('work','gold','100vh',flow(`<div><h2>Experience</h2>${job('Neysa Networks','As a machine learning intern, I automated GPU capacity checks for AI deployments and validated estimates against live logs for over 20 models.','Summer 2026')}${job('P.B. Industrial Corporation','I automated prospect discovery and worked with business development to prioritise outreach to more than 100 potential clients.','Summer 2025')}</div>
+ <div><h2>At Plaksha</h2>${job('Plaksha Finance Cell','As Head of Finance at the Plaksha Finance Cell, I lead a team of over 40 students studying IPOs and company performance. We launched a trading simulator used by over 200 students.')}${job('Academic Committee','I represent DSEB students on the Academic Committee.')}${job('Quizzing Club','As Vice President of the Quizzing Club, I helped establish the Tricity Quizzing Circuit.')}</div>`,'jobs'),'reads')
+}
+// The markup for each page. The build stores the same markup in the published HTML.
+function view(id){
+ const p=projects.find(v=>v.id===id)
+ if(id==='home')return home()
+ if(id==='research')return sec('all','white','100vh','<div class="flow"><h1>Research &amp; Projects</h1>'+connect('a project')+'<div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><button type="button">Reset</button></div><div id="results">'+list(projects)+'</div></div>','reads')
+ if(p)return study(p)
+ if(id==='lab')return labIndex()
+ if(id==='monte')return monte()
+ if(id==='festivals')return festival()
+ if(Object.hasOwn(labs,id))return experiment(id)
+ if(id==='blog')return sec('notes','night','110vh',pin('<div class="side open"><h1>Notes &amp; Essays</h1><p>Essays on markets and economic data.</p><div class="essaylist">'+essays(posts)+'</div></div>'))+sec('follow','gold','75vh',flow(newsletterBox()),'reads')
+ if(id==='about')return about()
+ return ''
+}
+function mountSearch(){
+ const field=main.querySelector('input'),box=main.querySelector('#results')
+ const filter=()=>{box.innerHTML=list(projects.filter(p=>JSON.stringify([p,studies[p.id],stories[p.id]]).toLowerCase().includes(field.value.trim().toLowerCase())));cleanLinks(box);field.dispatchEvent(new Event('filtered'))}
+ field.oninput=filter;main.querySelector('.filters button').onclick=()=>{field.value='';filter()}
+}
 function route(){
- cleanup?.();cleanup=null
  const legacy=location.hash.slice(1)
  if(window.sitePaths && Object.hasOwn(window.sitePaths,legacy)){
   location.replace(new URL(pageLink(legacy),document.baseURI))
   return
  }
- let id=document.documentElement.dataset.page||legacy||'home',p=projects.find(v=>v.id===id),post=posts.find(v=>v.id===id)
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',(a.dataset.section||a.hash.slice(1))===(p?'research':post?'blog':Object.hasOwn(labs,id)?'lab':id)))
- if(id==='home'){
- main.innerHTML='<div class="hero"><div><h1>Krrish Singhania</h1><div class="sub">Data Science, Economics &amp; Business · Plaksha University</div><div class="intro">I use statistics and machine learning to study risk, from the cost of borrowing in gold to the financial burden of a hospital bill.</div>'+links+'</div>'+showcase()+'</div><section><div class="row"><h2>Selected research</h2><a href="#research">View all research →</a></div>'+list(projects.slice(0,3))+'</section><section><div class="row"><h2>Notes &amp; essays</h2><a href="#blog">Blog →</a></div>'+essays()+'</section><section><h2>From the lab</h2><p><a href="#monte">Explore Monte Carlo paths →</a></p></section>'
- cleanup=mountShowcase()
- }else if(id==='research'){
- main.innerHTML='<div class="page"><h1>Research &amp; Projects</h1><div class="filters"><input type="search" placeholder="Search projects" aria-label="Search projects"><button>Reset</button></div><div id="results"></div></div>'
- let a=main.querySelector('input')
- const filter=()=>{document.querySelector('#results').innerHTML=list(projects.filter(p=>JSON.stringify([p,studies[p.id],stories[p.id]]).toLowerCase().includes(a.value.trim().toLowerCase())));cleanLinks(document.querySelector('#results'))}
- a.oninput=filter;main.querySelector('button').onclick=()=>{a.value='';filter()};filter()
- }else if(p){
- main.innerHTML=study(p)
- const release=mountStory(p)
- if(stories[p.id])mountMethods(p)
- const field=p.id==='gold'?mountBonds():null
- const stopProgress=researchProgress();cleanup=()=>{release?.();field?.();stopProgress()}
-
- }else if(id==='lab'){main.innerHTML=labIndex();mountShock()
- }else if(id==='festivals'){cleanup=festival()
- }else if(post){cleanup=essayTools(post)
- }else if(id==='monte'){
- main.innerHTML='<div class="page lab"><a class="back" href="#lab">← All experiments</a><h1>Monte Carlo paths</h1><p>Start an index at 100 and simulate 180 possible futures. Adjust the annual drift and volatility to see how the five-year distribution changes.</p><form class="params"><label>Drift · <output></output><input type="range" min="-10" max="20" value="7"></label><label>Volatility · <output></output><input type="range" min="0" max="40" value="16"></label><button>Resample ↻</button><button type="reset">Reset</button></form>'+figure(true)+'<p id="summary" aria-live="polite"></p><p>The dark line is the median at each date. Paths follow geometric Brownian motion with 50 steps per year. Moving a slider reuses the same random draws. The chart clips high values, but the summary includes every path.</p><a href="#gold">Explore gold-linked borrowing →</a></div>'
- cleanup=mount(true)
- }else if(Object.hasOwn(labs,id)){experiment(id)
- }else if(id==='blog'){
- main.innerHTML='<div class="page"><h1>Notes &amp; Essays</h1><p class="sub">Essays on markets and economic data.</p><section>'+essays()+'</section>'+newsletterBox()+'</div>'
- }else if(id==='about'){
- main.innerHTML='<article class="page about"><div class="bio"><div><h1>About me</h1><p>I’m Krrish Singhania, a B.Tech student in Data Science, Economics &amp; Business at Plaksha University in Mohali (2024–2028). My research ranges from the cost of government borrowing to the financial risks households face when paying for healthcare.</p>'+links+'</div>'+portrait()+'</div><h2>Experience</h2><p><b>Neysa Networks · Summer 2026</b><br>As a machine learning intern, I automated GPU capacity checks for AI deployments and validated estimates against live logs for over 20 models.</p><p><b>P.B. Industrial Corporation · Summer 2025</b><br>I automated prospect discovery and worked with business development to prioritise outreach to more than 100 potential clients.</p><h2>At Plaksha</h2><p>As Head of Finance at the Plaksha Finance Cell, I lead a team of over 30 students studying IPOs and company performance. We launched a trading simulator used by over 200 students.</p><p>I also represent DSEB students on the Academic Committee. As Vice President of the Quizzing Club, I helped establish the Tricity Quizzing Circuit.</p></article>'
- setupPhoto()
- }else{location.hash='home';return}
- cleanLinks(main)
- if(!window.sitePaths)document.title=main.querySelector('h1').textContent+(id==='home'?'':' | Krrish Singhania');window.scrollTo(0,0)
+ const id=document.documentElement.dataset.page||legacy||'home',p=projects.find(v=>v.id===id),post=posts.find(v=>v.id===id)
+ if(!main.firstElementChild)main.innerHTML=view(id)
+ if(!main.firstElementChild){location.hash='home';return}
+ cleanLinks(document)
+ document.querySelectorAll('nav a').forEach(a=>{const key=a.dataset.section||a.hash.slice(1),on=key===(p?'research':post?'blog':Object.hasOwn(labs,id)?'lab':id);a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page')})
+ if(!window.sitePaths)document.title=main.querySelector('h1').textContent+(id==='home'?'':' | Krrish Singhania')
+ Sound.mount(document.querySelector('#snd'))
+ if(id==='research')mountSearch()
+ if(p)mountMethods(p)
+ if(id==='lab')mountShock()
+ else if(id==='monte')mountMonte()
+ else if(Object.hasOwn(labs,id))mountExperiment(id)
+ if(id==='festivals')mountFestival()
+ if(post)essayTools(post)
+ for(const a of document.querySelectorAll('a[data-go]'))a.onclick=e=>{e.preventDefault();scrollTo({top:document.querySelector(a.getAttribute('href')).offsetTop,behavior:REDUCE?'instant':'smooth'})}
+ // A slider's label also holds its readout, so name the slider itself for screen readers.
+ for(const i of main.querySelectorAll('label input[type=range]:not([aria-label])'))i.setAttribute('aria-label',i.closest('label').firstChild.textContent.replace(/[\s·]+$/,''))
+ mountCoins(id,p,post)
+ // Each block of text settles into place the first time it comes into view. Text already on screen never waits.
+ if(!REDUCE&&!CAP&&'IntersectionObserver' in window){const watch=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');watch.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'})
+  for(const e of main.querySelectorAll('.pin>.side,.pin>.top,.flow>*'))if(e.getBoundingClientRect().top>innerHeight*.95){e.classList.add('rise');watch.observe(e)}}
  metrics.view(id)
 }
-if(window.sitePaths && location.protocol==='file:'){
- for(const a of document.querySelectorAll('header a[data-section], footer a[data-section]'))a.href=pageLink(a.dataset.section)
+if(!window.prerender){
+ history.scrollRestoration='manual'
+ if(!document.documentElement.dataset.page)window.onhashchange=()=>location.reload()
+ route()
 }
-window.onhashchange=route;route()
